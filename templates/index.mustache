@@ -1,0 +1,269 @@
+<div class="subplan">
+
+  <div class="subplan-header">
+    <div class="subplan-titlewrap">
+      <h3 id="subplan-title">Ruta de Aprendizaje</h3>
+
+      <div class="subplan-meta" aria-hidden="false">
+        <div class="subplan-meta-left">
+        
+
+          <div class="subplan-metaitem">
+            <div class="subplan-metalabel">Puestos</div>
+            <div class="subplan-metavalue">{{totalpuestos}}</div>
+          </div>
+                    <div class="subplan-metadiv"></div>
+          <div class="subplan-metaitem">
+            <div class="subplan-metalabel">Registros</div>
+            <div class="subplan-metavalue">{{totalrows}}</div>
+          </div>
+
+
+
+        </div>
+      </div>
+    </div>
+
+    <div class="subplan-actions">
+      <button type="button" class="subplan-btn" data-subplan-open="create">Agregar cursos</button>
+      <button type="button" class="subplan-btn subplan-btn-outline subplan-btn-danger" data-subplan-open="deleteplan">
+        Eliminar plan por puesto
+      </button>
+    </div>
+  </div>
+
+  {{^hasrecords}}
+  <div class="subplan-card subplan-empty" aria-hidden="false">
+    <div class="subplan-empty-inner">
+      <div class="subplan-empty-title">No hay cursos registrados en el plan</div>
+      <div class="subplan-empty-text">
+        Da clic en <strong>Agregar cursos</strong> para capturar la oferta formativa por puesto, semana, día y orden.
+      </div>
+    </div>
+  </div>
+  {{/hasrecords}}
+
+  <div class="subplan-card">
+    <div class="subplan-callout" style="margin-bottom:16px;">
+      <div class="subplan-callout-title">Información registrada</div>
+    </div>
+
+    <div class="subplan-tablewrap">
+      <table id="subplan-table" class="display">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Puesto</th>
+            <th>Semana</th>
+            <th>Día</th>
+            <th>Orden</th>
+            <th>Curso</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#capacitacion}}
+            <tr>
+              <td>{{id}}</td>
+              <td>{{puesto}}</td>
+              <td>{{semana}}</td>
+              <td>{{dialabel}}</td>
+              <td>{{orden}}</td>
+              <td>{{curso}}</td>
+              <td>
+                <div class="subplan-actions-inline">
+                  <a href="#"
+                     class="subplan-link subplan-link-edit"
+                     data-subplan-edit="1"
+                     data-id="{{id}}"
+                     data-puesto="{{puesto}}"
+                     data-semana="{{semana}}"
+                     data-dia="{{dia}}"
+                     data-orden="{{orden}}"
+                     data-courseid="{{courseid}}">Editar</a>
+
+                  <a class="subplan-link subplan-link-danger"
+                     href="{{deleteurl}}"
+                     data-subplan-delete="1">Eliminar</a>
+                </div>
+              </td>
+            </tr>
+          {{/capacitacion}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subplan-modal" id="subplan-modal-create" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="subplan-modal-backdrop" data-subplan-close="create"></div>
+    <div class="subplan-modal-card">
+      <div class="subplan-modal-header">
+        <div class="subplan-modal-title">Agregar cursos al plan</div>
+        <button type="button" class="subplan-iconbtn" data-subplan-close="create">×</button>
+      </div>
+
+      <form method="post" action="{{wwwroot}}/local/sub_plan_apymsa/index.php" class="subplan-modal-body" id="subplan-create-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="create">
+
+        <div class="subplan-field">
+          <label>Puesto</label>
+          <select name="puesto" id="subplan-create-puesto" class="subplan-select">
+            <option value="" selected>Seleccione una opción</option>
+            {{#planoptions}}
+              <option value="{{value}}">{{label}}</option>
+            {{/planoptions}}
+          </select>
+        </div>
+
+        <div class="subplan-field">
+          <label>Semana</label>
+          <input type="number" min="1" step="1" name="semana" id="subplan-create-semana" class="form-control" value="1" required>
+        </div>
+
+        <div class="subplan-field">
+          <label>Día</label>
+          <select name="dia" id="subplan-create-dia" class="subplan-select">
+            {{#days}}
+              <option value="{{value}}">{{label}}</option>
+            {{/days}}
+          </select>
+        </div>
+
+        <div class="subplan-field">
+          <label>Orden inicial</label>
+          <input type="number" min="0" step="1" name="orden" id="subplan-create-orden" class="form-control" value="0" required>
+          <div class="subplan-hint">Si seleccionas varios cursos, el sistema irá ocupando el siguiente orden disponible.</div>
+        </div>
+
+        <div class="subplan-field">
+          <label>Cursos</label>
+          <select name="courseids[]" id="subplan-create-courseids" class="subplan-multiselect" multiple>
+            {{#cursos}}
+              <option value="{{id}}">{{fullname}}</option>
+            {{/cursos}}
+          </select>
+        </div>
+
+        <div class="subplan-modal-footer">
+          <button type="button" class="subplan-btn subplan-btn-outline" data-subplan-close="create">Cancelar</button>
+          <button type="submit" class="subplan-btn">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="subplan-modal" id="subplan-modal-edit" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="subplan-modal-backdrop" data-subplan-close="edit"></div>
+    <div class="subplan-modal-card">
+      <div class="subplan-modal-header">
+        <div class="subplan-modal-title">Editar registro</div>
+        <button type="button" class="subplan-iconbtn" data-subplan-close="edit">×</button>
+      </div>
+
+      <form method="post" action="{{wwwroot}}/local/sub_plan_apymsa/index.php" class="subplan-modal-body" id="subplan-edit-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="id" id="subplan-edit-id" value="0">
+
+        <div class="subplan-field">
+          <label>Puesto</label>
+          <select name="puesto" id="subplan-edit-puesto" class="subplan-select">
+            <option value="" selected>Seleccione una opción</option>
+            {{#planoptions}}
+              <option value="{{value}}">{{label}}</option>
+            {{/planoptions}}
+          </select>
+        </div>
+
+        <div class="subplan-field">
+          <label>Semana</label>
+          <input type="number" min="1" step="1" name="semana" id="subplan-edit-semana" class="form-control" value="1" required>
+        </div>
+
+        <div class="subplan-field">
+          <label>Día</label>
+          <select name="dia" id="subplan-edit-dia" class="subplan-select">
+            {{#days}}
+              <option value="{{value}}">{{label}}</option>
+            {{/days}}
+          </select>
+        </div>
+
+        <div class="subplan-field">
+          <label>Orden</label>
+          <input type="number" min="0" step="1" name="orden" id="subplan-edit-orden" class="form-control" value="0" required>
+        </div>
+
+        <div class="subplan-field">
+          <label>Curso</label>
+          <select name="courseid" id="subplan-edit-courseid" class="subplan-select">
+            <option value="" selected>Seleccione una opción</option>
+            {{#cursos}}
+              <option value="{{id}}">{{fullname}}</option>
+            {{/cursos}}
+          </select>
+        </div>
+
+        <div class="subplan-modal-footer">
+          <button type="button" class="subplan-btn subplan-btn-outline" data-subplan-close="edit">Cancelar</button>
+          <button type="submit" class="subplan-btn">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="subplan-modal" id="subplan-modal-deleteplan" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="subplan-modal-backdrop" data-subplan-close="deleteplan"></div>
+    <div class="subplan-modal-card">
+      <div class="subplan-modal-header">
+        <div class="subplan-modal-title">Eliminar plan por puesto</div>
+        <button type="button" class="subplan-iconbtn" data-subplan-close="deleteplan">×</button>
+      </div>
+
+      <form method="post" action="{{wwwroot}}/local/sub_plan_apymsa/index.php" class="subplan-modal-body" id="subplan-deleteplan-form">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="deleteplan">
+
+        <div class="subplan-field">
+          <label>Puesto</label>
+          <select name="puesto" id="subplan-deleteplan-puesto" class="subplan-select">
+            <option value="" selected>Seleccione una opción</option>
+            {{#planoptions}}
+              <option value="{{value}}">{{label}}</option>
+            {{/planoptions}}
+          </select>
+        </div>
+
+        <div class="subplan-callout">
+          <div class="subplan-callout-title">Importante</div>
+          <div class="subplan-callout-text">
+            Esta acción eliminará todos los cursos asociados a ese puesto.
+          </div>
+        </div>
+
+        <div class="subplan-modal-footer">
+          <button type="button" class="subplan-btn subplan-btn-outline" data-subplan-close="deleteplan">Cancelar</button>
+          <button type="submit" class="subplan-btn subplan-btn-danger">Eliminar plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const raw = {{{toastjson}}};
+  if (!raw) return;
+
+  try {
+    Swal.fire({
+      icon: raw.type || 'info',
+      title: raw.title || '',
+      text: raw.text || '',
+      confirmButtonText: 'Aceptar'
+    });
+  } catch (e) {}
+})();
+</script>
